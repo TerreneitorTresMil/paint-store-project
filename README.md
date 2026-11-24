@@ -37,8 +37,7 @@ paint-store-system/
 ├── database/
 │   ├── scripts/            # SQL scripts / Beekeeper exports
 │   └── diagrams/           # ER diagrams and database documentation
-├── docs/
-│   └── postman/            # Exported Postman collections for API testing
+├── postman/                # Postman collections & globals synced via Git
 ├── .gitignore
 └── README.md
 ```

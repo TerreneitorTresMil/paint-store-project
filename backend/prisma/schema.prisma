@@ -1,0 +1,234 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model brand {
+  id         Int       @id @default(autoincrement())
+  name       String    @db.VarChar(50)
+  created_at DateTime  @db.Timestamp(6)
+  updated_at DateTime? @db.Timestamp(6)
+  product    product[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model cart {
+  id         Int         @id @default(autoincrement())
+  user_id    Int         @unique
+  created_at DateTime    @db.Timestamp(6)
+  updated_at DateTime?   @db.Timestamp(6)
+  users      users       @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  cart_item  cart_item[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model cart_item {
+  id         Int       @id @default(autoincrement())
+  cart_id    Int
+  product_id Int
+  quantity   Int
+  created_at DateTime  @db.Timestamp(6)
+  updated_at DateTime? @db.Timestamp(6)
+  cart       cart      @relation(fields: [cart_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product    product   @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model customer {
+  id         Int       @id @default(autoincrement())
+  user_id    Int?      @unique
+  RIF        String    @unique @db.VarChar(20)
+  id_card    String    @unique @db.VarChar(20)
+  address    String    @db.VarChar(70)
+  created_at DateTime  @db.Timestamp(6)
+  updated_at DateTime? @db.Timestamp(6)
+  users      users?    @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sale       sale[]
+}
+
+model distributor {
+  name               String               @db.VarChar(100)
+  phone_number       String?              @db.VarChar(20)
+  email              String?              @db.VarChar(100)
+  address            String               @db.VarChar(70)
+  created_at         DateTime             @db.Timestamp(6)
+  updated_at         DateTime?            @db.Timestamp(6)
+  id                 Int                  @id @default(autoincrement())
+  RIF                String               @unique @db.VarChar(20)
+  inventory_purchase inventory_purchase[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model employee {
+  id         Int                  @id @default(autoincrement())
+  user_id    Int?
+  id_card    String               @unique @db.VarChar(20)
+  address    String               @db.VarChar(70)
+  position   position_at_company?
+  created_at DateTime             @db.Timestamp(6)
+  updated_at DateTime?            @db.Timestamp(6)
+  users      users?               @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sale       sale[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model inventory_batch {
+  id                 Int                 @id @default(autoincrement())
+  purchase_id        Int?
+  product_id         Int?
+  unitary_price      Float
+  product_intake     Int
+  available_quantity Int
+  created_at         DateTime            @db.Timestamp(6)
+  updated_at         DateTime?           @db.Timestamp(6)
+  product            product?            @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  inventory_purchase inventory_purchase? @relation(fields: [purchase_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model inventory_purchase {
+  id              Int               @id @default(autoincrement())
+  date_time       DateTime          @db.Timestamp(6)
+  total           Float?
+  created_at      DateTime          @db.Timestamp(6)
+  updated_at      DateTime?         @db.Timestamp(6)
+  distributor_id  Int
+  inventory_batch inventory_batch[]
+  distributor     distributor       @relation(fields: [distributor_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model prepared_recipe {
+  id                Int             @id @default(autoincrement())
+  sale_detail_id    Int             @unique
+  hex_color_id      String          @db.VarChar(7)
+  color_name_client String?         @db.VarChar(50)
+  extra_price       Float
+  created_at        DateTime        @db.Timestamp(6)
+  updated_at        DateTime?       @db.Timestamp(6)
+  sale_detail       sale_detail     @relation(fields: [sale_detail_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  recipe_detail     recipe_detail[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model product {
+  id                    Int                 @id @default(autoincrement())
+  bar_code              String?             @unique @db.VarChar(50)
+  name                  String              @db.VarChar(100)
+  brand_id              Int?
+  type                  type?
+  measurement           volume_measurement?
+  current_selling_price Float
+  created_at            DateTime            @db.Timestamp(6)
+  updated_at            DateTime?           @db.Timestamp(6)
+  sale_stock            Int?                @default(0)
+  cart_item             cart_item[]
+  inventory_batch       inventory_batch[]
+  brand                 brand?              @relation(fields: [brand_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  recipe_detail         recipe_detail[]
+  sale_detail           sale_detail[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model recipe_detail {
+  id                 Int             @id @default(autoincrement())
+  prepared_recipe_id Int
+  product_id         Int
+  percent            Float
+  created_at         DateTime        @db.Timestamp(6)
+  updated_at         DateTime?       @db.Timestamp(6)
+  prepared_recipe    prepared_recipe @relation(fields: [prepared_recipe_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  product            product         @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model rol {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.VarChar(50)
+  description String?   @db.VarChar(150)
+  created_at  DateTime  @db.Timestamp(6)
+  updated_at  DateTime? @db.Timestamp(6)
+  rol_status  status?
+  users       users[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model sale {
+  id          Int              @id @default(autoincrement())
+  customer_id Int
+  employee_id Int?
+  date_time   DateTime         @db.Timestamp(6)
+  status      shopping_status?
+  subtotal    Float
+  taxes       Float
+  total       Float
+  created_at  DateTime         @db.Timestamp(6)
+  updated_at  DateTime?        @db.Timestamp(6)
+  customer    customer         @relation(fields: [customer_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employee    employee?        @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sale_detail sale_detail[]
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model sale_detail {
+  id                   Int              @id @default(autoincrement())
+  sale_id              Int
+  product_id           Int
+  quantity             Int
+  unitary_frozen_price Float
+  created_at           DateTime         @db.Timestamp(6)
+  updated_at           DateTime?        @db.Timestamp(6)
+  prepared_recipe      prepared_recipe?
+  product              product          @relation(fields: [product_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sale                 sale             @relation(fields: [sale_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model users {
+  id             Int        @id @default(autoincrement())
+  email          String     @unique @db.VarChar(100)
+  password       String     @db.VarChar(150)
+  rol_id         Int
+  created_at     DateTime   @db.Timestamp(6)
+  updated_at     DateTime?  @db.Timestamp(6)
+  first_name     String     @db.VarChar(50)
+  last_name      String     @db.VarChar(50)
+  user_status    status?
+  recovery_email String?    @unique @db.VarChar(100)
+  cart           cart?
+  customer       customer?
+  employee       employee[]
+  rol            rol        @relation(fields: [rol_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+enum position_at_company {
+  seller
+  administrator
+}
+
+enum shopping_status {
+  processing
+  completed
+}
+
+enum status {
+  active
+  inactive
+  banned
+  deleted
+}
+
+enum type {
+  painting
+  tool
+  base
+}
+
+enum volume_measurement {
+  one_gallon     @map("1 gallon")
+  four_gallons   @map("4 gallons")
+  quarter_gallon @map("1/4 gallon")
+  two_gallons    @map("2 gallons")
+}
