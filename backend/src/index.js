@@ -1,11 +1,9 @@
-import 'dotenv/config';
+import env from './config/env.js';
 import app from './app.js';
 import prisma from './config/prisma.js';
 
-const PORT = process.env.PORT || 3000;
-
-const server = app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+const server = app.listen(env.port, () => {
+  console.log(`Server running on http://localhost:${env.port}`);
 });
 
 const shutdown = async () => {
