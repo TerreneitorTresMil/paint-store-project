@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"first_name\": \"Carlos\",\r
+
+    \  \"last_name\": \"Ramirez\",\r
+
+    \  \"email\": \"carlos.ramirez@example.com\",\r
+
+    \  \"password\": \"Password123!\",\r
+
+    \  \"RIF\": \"V-28123456-0\",\r
+
+    \  \"id_card\": \"V-28123456\",\r
+
+    \  \"address\": \"Av. Bolivar, Valencia\"\r
+
+    }"
+order: 3000

@@ -33,7 +33,7 @@ export const authenticate = async (req, res, next) => {
     const payload = verifyAccessToken(token);
     const userId = Number(payload.sub);
 
-    if (!Number.isInteger(userId)) {
+    if (!Number.isInteger(userId) || typeof payload.tokenVersion !== 'number') {
       return next(new AppError('Invalid token payload', 401));
     }
 
@@ -47,6 +47,7 @@ export const authenticate = async (req, res, next) => {
         recovery_email: true,
         user_status: true,
         rol_id: true,
+        token_version: true,
         created_at: true,
         updated_at: true,
         rol: {
@@ -83,7 +84,14 @@ export const authenticate = async (req, res, next) => {
       return next(new AppError('Account is inactive or suspended', 403));
     }
 
+    if (user.token_version !== payload.tokenVersion) {
+      return next(
+        new AppError('Session invalidated: logged out or opened on another device', 401)
+      );
+    }
+
     req.user = formatUser(user);
+    req.tokenVersion = user.token_version;
     return next();
   } catch (error) {
     return next(error);

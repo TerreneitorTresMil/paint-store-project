@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/staff"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"first_name\": \"Elena\",\r
+
+    \  \"last_name\": \"Torres\",\r
+
+    \  \"email\": \"elena.torres@pinturastecnicolor.com\",\r
+
+    \  \"password\": \"Vendedor123!\",\r
+
+    \  \"role\": \"vendedor\",\r
+
+    \  \"id_card\": \"V-27654321\",\r
+
+    \  \"address\": \"Sucursal Centro\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 5000

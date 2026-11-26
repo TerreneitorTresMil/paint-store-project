@@ -12,6 +12,7 @@ const USER_PUBLIC_SELECT = {
   recovery_email: true,
   user_status: true,
   rol_id: true,
+  token_version: true,
   created_at: true,
   updated_at: true,
   rol: {
@@ -100,6 +101,7 @@ export const registerCustomer = async (data) => {
     sub: user.id,
     role: user.rol.name,
     rolId: user.rol_id,
+    tokenVersion: user.token_version,
   });
 
   return {
@@ -130,16 +132,51 @@ export const loginUser = async ({ email, password }) => {
     throw new AppError('Account is inactive or suspended', 403);
   }
 
+  // Increment token_version to invalidate any previous active session on other devices
+  const updatedUser = await prisma.users.update({
+    where: { id: user.id },
+    data: {
+      token_version: { increment: 1 },
+      updated_at: new Date(),
+    },
+    select: USER_PUBLIC_SELECT,
+  });
+
   const token = signAccessToken({
-    sub: user.id,
-    role: user.rol.name,
-    rolId: user.rol_id,
+    sub: updatedUser.id,
+    role: updatedUser.rol.name,
+    rolId: updatedUser.rol_id,
+    tokenVersion: updatedUser.token_version,
   });
 
   return {
     token,
-    user: formatUser(user),
+    user: formatUser(updatedUser),
   };
+};
+
+export const refreshSession = async (user, tokenVersion) => {
+  const token = signAccessToken({
+    sub: user.id,
+    role: user.role,
+    rolId: user.rol_id,
+    tokenVersion,
+  });
+
+  return {
+    token,
+    user,
+  };
+};
+
+export const logoutUser = async (userId) => {
+  await prisma.users.update({
+    where: { id: userId },
+    data: {
+      token_version: { increment: 1 },
+      updated_at: new Date(),
+    },
+  });
 };
 
 export const createStaffUser = async (data) => {

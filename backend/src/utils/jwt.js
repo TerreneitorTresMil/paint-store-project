@@ -1,8 +1,8 @@
 import jwt from 'jsonwebtoken';
 import env from '../config/env.js';
 
-export const signAccessToken = ({ sub, role, rolId }) => {
-  return jwt.sign({ sub, role, rolId }, env.jwtSecret, {
+export const signAccessToken = ({ sub, role, rolId, tokenVersion }) => {
+  return jwt.sign({ sub, role, rolId, tokenVersion }, env.jwtSecret, {
     expiresIn: env.jwtExpiresIn,
   });
 };

@@ -35,6 +35,31 @@ export const getMe = async (req, res) => {
   });
 };
 
+export const refresh = async (req, res, next) => {
+  try {
+    const result = await authService.refreshSession(req.user, req.tokenVersion);
+    return res.status(200).json({
+      status: 'ok',
+      message: 'Session extended successfully',
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const logout = async (req, res, next) => {
+  try {
+    await authService.logoutUser(req.user.id);
+    return res.status(200).json({
+      status: 'ok',
+      message: 'Logged out successfully',
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export const createStaff = async (req, res, next) => {
   try {
     const result = await authService.createStaffUser(req.body);
