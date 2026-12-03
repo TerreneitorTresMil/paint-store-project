@@ -1,8 +1,17 @@
 import * as inventoryPurchaseService from '../services/inventoryPurchase.service.js';
+import {
+  CACHE_APP_PREFIX,
+  cacheKeys,
+  invalidateByPrefix,
+} from '../services/cache.service.js';
 
 export const create = async (req, res, next) => {
   try {
     const purchase = await inventoryPurchaseService.createInventoryPurchase(req.body);
+    await invalidateByPrefix(
+      cacheKeys.productsListPrefix,
+      `${CACHE_APP_PREFIX}:entity:products:id:`
+    );
     return res.status(201).json({
       status: 'ok',
       message: 'Inventory purchase registered successfully',
@@ -44,6 +53,10 @@ export const getById = async (req, res, next) => {
 export const remove = async (req, res, next) => {
   try {
     await inventoryPurchaseService.deleteInventoryPurchase(req.validatedParams.id);
+    await invalidateByPrefix(
+      cacheKeys.productsListPrefix,
+      `${CACHE_APP_PREFIX}:entity:products:id:`
+    );
     return res.status(200).json({
       status: 'ok',
       message: 'Inventory purchase reverted and deleted successfully',

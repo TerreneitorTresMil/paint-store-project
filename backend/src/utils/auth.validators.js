@@ -89,3 +89,29 @@ export const createStaffSchema = z.object({
     .min(5, 'Address must be at least 5 characters')
     .max(70, 'Address must be at most 70 characters'),
 });
+
+export const updateMeSchema = z
+  .object({
+    first_name: z
+      .string()
+      .trim()
+      .min(2, 'First name must be at least 2 characters')
+      .max(50, 'First name must be at most 50 characters')
+      .optional(),
+    last_name: z
+      .string()
+      .trim()
+      .min(2, 'Last name must be at least 2 characters')
+      .max(50, 'Last name must be at most 50 characters')
+      .optional(),
+    recovery_email: optionalRecoveryEmail,
+    address: z
+      .string()
+      .trim()
+      .min(5, 'Address must be at least 5 characters')
+      .max(70, 'Address must be at most 70 characters')
+      .optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided to update profile',
+  });

@@ -19,6 +19,10 @@ const env = Object.freeze({
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1h',
+  redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
+  cacheEnabled: process.env.CACHE_ENABLED !== 'false',
+  cacheCatalogTtlSeconds: Number(process.env.CACHE_CATALOG_TTL_SECONDS) || 60,
+  cacheEntityTtlSeconds: Number(process.env.CACHE_ENTITY_TTL_SECONDS) || 60,
 });
 
 export default env;

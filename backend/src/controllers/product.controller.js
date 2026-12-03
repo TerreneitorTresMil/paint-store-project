@@ -1,8 +1,17 @@
 import * as productService from '../services/product.service.js';
+import { CACHE_PROFILES } from '../config/cacheProfiles.js';
+import {
+  cacheKeys,
+  delCached,
+  invalidateByPrefix,
+  setCached,
+} from '../services/cache.service.js';
 
 export const create = async (req, res, next) => {
   try {
     const product = await productService.createProduct(req.body);
+    await invalidateByPrefix(cacheKeys.productsListPrefix);
+    res.set('X-Cache-Invalidated', 'products:list');
     return res.status(201).json({
       status: 'ok',
       message: 'Product created successfully',
@@ -54,6 +63,19 @@ export const getByBarcode = async (req, res, next) => {
 export const update = async (req, res, next) => {
   try {
     const product = await productService.updateProduct(req.validatedParams.id, req.body);
+    const cacheKey = cacheKeys.productById(product.id);
+    const cachedPayload = { status: 'ok', data: { product } };
+
+    await Promise.all([
+      setCached(cacheKey, cachedPayload, CACHE_PROFILES.ENTITY_WRITE_THROUGH.ttlSeconds),
+      invalidateByPrefix(cacheKeys.productsListPrefix),
+    ]);
+
+    res.set('X-Cache-Write', 'WRITE-THROUGH');
+    res.set('X-Cache-Key', cacheKey);
+    res.set('X-Cache-TTL', String(CACHE_PROFILES.ENTITY_WRITE_THROUGH.ttlSeconds));
+    res.set('X-Cache-Invalidated', 'products:list');
+
     return res.status(200).json({
       status: 'ok',
       message: 'Product updated successfully',
@@ -70,6 +92,19 @@ export const updateSaleStock = async (req, res, next) => {
       req.validatedParams.id,
       req.body
     );
+    const cacheKey = cacheKeys.productById(product.id);
+    const cachedPayload = { status: 'ok', data: { product } };
+
+    await Promise.all([
+      setCached(cacheKey, cachedPayload, CACHE_PROFILES.ENTITY_WRITE_THROUGH.ttlSeconds),
+      invalidateByPrefix(cacheKeys.productsListPrefix),
+    ]);
+
+    res.set('X-Cache-Write', 'WRITE-THROUGH');
+    res.set('X-Cache-Key', cacheKey);
+    res.set('X-Cache-TTL', String(CACHE_PROFILES.ENTITY_WRITE_THROUGH.ttlSeconds));
+    res.set('X-Cache-Invalidated', 'products:list');
+
     return res.status(200).json({
       status: 'ok',
       message: 'Product sale stock updated successfully',
@@ -82,7 +117,13 @@ export const updateSaleStock = async (req, res, next) => {
 
 export const remove = async (req, res, next) => {
   try {
-    await productService.deleteProduct(req.validatedParams.id);
+    const productId = req.validatedParams.id;
+    await productService.deleteProduct(productId);
+    await Promise.all([
+      delCached(cacheKeys.productById(productId)),
+      invalidateByPrefix(cacheKeys.productsListPrefix),
+    ]);
+    res.set('X-Cache-Invalidated', 'products:list,products:id');
     return res.status(200).json({
       status: 'ok',
       message: 'Product deleted successfully',

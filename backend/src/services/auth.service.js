@@ -229,3 +229,55 @@ export const createStaffUser = async (data) => {
     user: formatUser(user),
   };
 };
+
+export const updateCurrentUser = async (userId, data) => {
+  const now = new Date();
+
+  const updatedUser = await prisma.$transaction(async (tx) => {
+    const existing = await tx.users.findUnique({
+      where: { id: userId },
+      select: USER_PUBLIC_SELECT,
+    });
+
+    if (!existing) {
+      throw new AppError('User not found', 404);
+    }
+
+    const userUpdateData = { updated_at: now };
+    if (data.first_name !== undefined) userUpdateData.first_name = data.first_name;
+    if (data.last_name !== undefined) userUpdateData.last_name = data.last_name;
+    if (data.recovery_email !== undefined) userUpdateData.recovery_email = data.recovery_email;
+
+    await tx.users.update({
+      where: { id: userId },
+      data: userUpdateData,
+    });
+
+    if (data.address !== undefined) {
+      if (existing.customer) {
+        await tx.customer.update({
+          where: { id: existing.customer.id },
+          data: {
+            address: data.address,
+            updated_at: now,
+          },
+        });
+      } else if (Array.isArray(existing.employee) && existing.employee[0]) {
+        await tx.employee.update({
+          where: { id: existing.employee[0].id },
+          data: {
+            address: data.address,
+            updated_at: now,
+          },
+        });
+      }
+    }
+
+    return tx.users.findUnique({
+      where: { id: userId },
+      select: USER_PUBLIC_SELECT,
+    });
+  });
+
+  return formatUser(updatedUser);
+};
