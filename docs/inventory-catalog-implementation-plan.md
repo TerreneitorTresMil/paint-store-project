@@ -261,7 +261,7 @@ All controllers wrap async calls in `try/catch`, delegate business logic to serv
 | `DELETE` | `/api/products/:id` | `administrador` | `authenticate`, `authorize('administrador')`, `validateParams(idParamSchema)` | `product.remove` |
 | `GET` | `/api/inventory-purchases` | `administrador`, `vendedor` | `authenticate`, `authorize('administrador', 'vendedor')`, `validateQuery(listInventoryPurchasesQuerySchema)` | `inventoryPurchase.list` |
 | `GET` | `/api/inventory-purchases/:id` | `administrador`, `vendedor` | `authenticate`, `authorize('administrador', 'vendedor')`, `validateParams(idParamSchema)` | `inventoryPurchase.getById` |
-| `POST` | `/api/inventory-purchases` | `administrador` | `authenticate`, `authorize('administrador')`, `validateBody(createInventoryPurchaseSchema)` | `inventoryPurchase.create` |
+| `POST` | `/api/inventory-purchases` | `administrador`, `vendedor` | `authenticate`, `authorize('administrador', 'vendedor')`, `validateBody(createInventoryPurchaseSchema)` | `inventoryPurchase.create` |
 | `DELETE` | `/api/inventory-purchases/:id` | `administrador` | `authenticate`, `authorize('administrador')`, `validateParams(idParamSchema)` | `inventoryPurchase.remove` |
 | `GET` | `/api/inventory-batches` | `administrador`, `vendedor` | `authenticate`, `authorize('administrador', 'vendedor')`, `validateQuery(listInventoryBatchesQuerySchema)` | `inventoryBatch.list` |
 | `GET` | `/api/inventory-batches/:id` | `administrador`, `vendedor` | `authenticate`, `authorize('administrador', 'vendedor')`, `validateParams(idParamSchema)` | `inventoryBatch.getById` |

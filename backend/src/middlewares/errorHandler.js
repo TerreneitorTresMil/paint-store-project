@@ -40,6 +40,20 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
+  if (err?.code === 'P2003') {
+    return res.status(409).json({
+      status: 'error',
+      message: 'Operation blocked by a related record constraint',
+    });
+  }
+
+  if (err?.code === 'P2025') {
+    return res.status(404).json({
+      status: 'error',
+      message: 'Requested record was not found',
+    });
+  }
+
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({
       status: 'error',
