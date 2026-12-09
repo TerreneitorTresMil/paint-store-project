@@ -29,6 +29,18 @@ export const login = async (req, res, next) => {
   }
 };
 
+export const recoverPassword = async (req, res, next) => {
+  try {
+    await authService.recoverUserPassword(req.body);
+    return res.status(200).json({
+      status: 'ok',
+      message: 'A new password has been sent to your email address',
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 export const getMe = async (req, res) => {
   return res.status(200).json({
     status: 'ok',

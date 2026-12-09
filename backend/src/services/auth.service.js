@@ -1,6 +1,7 @@
 import prisma from '../config/prisma.js';
 import { AppError } from '../utils/appError.js';
-import { hashPassword, comparePassword } from '../utils/password.js';
+import { hashPassword, comparePassword, generateTemporaryPassword } from '../utils/password.js';
+import { sendPasswordRecoveryEmail } from '../utils/mailer.js';
 import { signAccessToken } from '../utils/jwt.js';
 import { formatUser } from '../middlewares/auth.middleware.js';
 
@@ -153,6 +154,49 @@ export const loginUser = async ({ email, password }) => {
     token,
     user: formatUser(updatedUser),
   };
+};
+
+export const recoverUserPassword = async ({ email }) => {
+  const user = await prisma.users.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      first_name: true,
+      email: true,
+      user_status: true,
+      rol: { select: { rol_status: true } },
+    },
+  });
+
+  if (!user) {
+    throw new AppError('No account was found with this email address', 404);
+  }
+
+  if (user.user_status !== 'active' || user.rol?.rol_status !== 'active') {
+    throw new AppError('Account is inactive or suspended', 403);
+  }
+
+  const newPassword = generateTemporaryPassword();
+
+  // 1) Send the email first. If delivery fails this throws and the DB is never touched.
+  await sendPasswordRecoveryEmail({
+    to: user.email,
+    firstName: user.first_name,
+    newPassword,
+  });
+
+  // 2) Email delivered: hash and overwrite the password.
+  //    token_version is incremented to invalidate any active session (JWT).
+  const hashedPassword = await hashPassword(newPassword);
+
+  await prisma.users.update({
+    where: { id: user.id },
+    data: {
+      password: hashedPassword,
+      token_version: { increment: 1 },
+      updated_at: new Date(),
+    },
+  });
 };
 
 export const refreshSession = async (user, tokenVersion) => {

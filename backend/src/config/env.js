@@ -23,6 +23,13 @@ const env = Object.freeze({
   cacheEnabled: process.env.CACHE_ENABLED !== 'false',
   cacheCatalogTtlSeconds: Number(process.env.CACHE_CATALOG_TTL_SECONDS) || 60,
   cacheEntityTtlSeconds: Number(process.env.CACHE_ENTITY_TTL_SECONDS) || 60,
+  smtp: {
+    host: process.env.SMTP_HOST?.trim() || '',
+    port: Number(process.env.SMTP_PORT) || 587,
+    user: process.env.SMTP_USER?.trim() || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim() || '',
+  },
 });
 
 export default env;

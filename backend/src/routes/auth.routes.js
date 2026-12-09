@@ -10,6 +10,7 @@ import {
   loginSchema,
   createStaffSchema,
   updateMeSchema,
+  recoverPasswordSchema,
 } from '../utils/auth.validators.js';
 
 const router = Router();
@@ -26,6 +27,12 @@ router.get(
   authController.getMe
 );
 router.patch('/me', authenticate, validate(updateMeSchema), authController.updateMe);
+router.post(
+  '/recover_password',
+  validate(recoverPasswordSchema),
+  authController.recoverPassword
+);
+router.get('/me', authenticate, authController.getMe);
 router.post('/refresh', authenticate, authController.refresh);
 router.post('/logout', authenticate, authController.logout);
 router.post(

@@ -61,6 +61,10 @@ export const loginSchema = z.object({
     .max(72, 'Password must be at most 72 characters'),
 });
 
+export const recoverPasswordSchema = z.object({
+  email: emailField,
+});
+
 export const createStaffSchema = z.object({
   first_name: z
     .string({ required_error: 'First name is required' })
