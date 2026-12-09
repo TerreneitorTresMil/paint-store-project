@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as userController from '../controllers/user.controller.js';
 import { authenticate, authorize } from '../middlewares/auth.middleware.js';
+import { authLimiter } from '../middlewares/rateLimit.middleware.js';
 import {
   validateBody,
   validateParams,
@@ -19,6 +20,7 @@ router.use(authenticate);
 
 router.patch(
   '/me/password',
+  authLimiter,
   validateBody(changePasswordSchema),
   userController.changePassword
 );

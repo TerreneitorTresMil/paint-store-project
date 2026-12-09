@@ -47,6 +47,13 @@ const env = Object.freeze({
     pass: process.env.SMTP_PASS || '',
     from: process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim() || '',
   },
+  rateLimit: {
+    enabled: process.env.RATE_LIMIT_ENABLED !== 'false',
+    windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60_000,
+    apiMax: Number(process.env.RATE_LIMIT_API_MAX) || 100,
+    authMax: Number(process.env.RATE_LIMIT_AUTH_MAX) || 10,
+    recoveryMax: Number(process.env.RATE_LIMIT_RECOVERY_MAX) || 3,
+  },
 });
 
 export default env;

@@ -4,9 +4,13 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import env from './config/env.js';
 import routes from './routes/index.js';
+import { apiLimiter } from './middlewares/rateLimit.middleware.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
+
+// Trust the first proxy (e.g., Render load balancer) so req.ip reflects the real client IP
+app.set('trust proxy', 1);
 
 const allowedOrigins = env.clientUrl
   .split(',')
@@ -36,7 +40,7 @@ app.get('/', (req, res) => {
   });
 });
 
-app.use('/api', routes);
+app.use('/api', apiLimiter, routes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
