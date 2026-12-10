@@ -24,4 +24,4 @@ auth:
   type: bearer
   credentials:
     token: "{{token}}"
-order: 5000
+order: 6000
