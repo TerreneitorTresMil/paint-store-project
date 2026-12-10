@@ -9,7 +9,7 @@ import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
 
-// Trust the first proxy (e.g., Render load balancer) so req.ip reflects the real client IP
+
 app.set('trust proxy', 1);
 
 const allowedOrigins = env.clientUrl
